@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Medical AI</title>
+</head>
+<body>
+
+<h2>Medical AI Assistant</h2>
+
+<input id="msg">
+<button onclick="chat()">Chat</button>
+<div id="chatbox"></div>
+
+<hr>
+
+<input type="file" id="img">
+<button onclick="predict()">Predict</button>
+<p id="result"></p>
+
+<hr>
+
+<input type="file" id="pres">
+<button onclick="ocr()">OCR</button>
+<p id="text"></p>
+
+<hr>
+
+<button onclick="report()">Generate Report</button>
+
+<script>
+let image="", result="", text="";
+
+function chat(){
+fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},
+body:JSON.stringify({message:msg.value})})
+.then(r=>r.json()).then(d=>chatbox.innerHTML+=d.reply+"<br>");
+}
+
+function predict(){
+let f=new FormData();f.append("file",img.files[0]);
+fetch("/predict",{method:"POST",body:f})
+.then(r=>r.json()).then(d=>{result=d.prediction;image=d.file;});
+}
+
+function ocr(){
+let f=new FormData();f.append("file",pres.files[0]);
+fetch("/ocr",{method:"POST",body:f})
+.then(r=>r.json()).then(d=>{text=d.text;});
+}
+
+function report(){
+fetch("/report",{method:"POST",headers:{"Content-Type":"application/json"},
+body:JSON.stringify({image:image,result:result,text:text})})
+.then(()=>alert("Report created"));
+}
+</script>
+
+</body>
+</html> 
